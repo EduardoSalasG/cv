@@ -362,8 +362,21 @@
         }
       }
     </style>
-  </head>
+    <script>
+    (function (w, d, s, l, i) {
+      w[l] = w[l] || [];
+      w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+      var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s),
+        dl = l !== "dataLayer" ? "&l=" + l : "";
+      j.async = true;
+      j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+      f.parentNode.insertBefore(j, f);
+    })(window, document, "script", "dataLayer", "GTM-T4WV395J");
+  </script>
+</head>
   <body>
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T4WV395J" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <div class="page">
       <div class="shell">
@@ -522,5 +535,80 @@
         </main>
       </div>
     </div>
-  </body>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+
+    function trackEvent(payload) {
+      window.dataLayer.push(payload);
+    }
+
+    trackEvent({
+      event: "page_metadata",
+      page_type: "cv",
+      page_title: document.title,
+      page_path: location.pathname
+    });
+
+    document.addEventListener("click", function (e) {
+      var link = e.target.closest("a[href]");
+      var button = e.target.closest("button");
+      var target = link || button;
+      if (!target) return;
+
+      var label = (target.textContent || "").trim().replace(/\s+/g, " ").slice(0, 120);
+      var href = link ? link.getAttribute("href") || "" : "";
+      var section = target.closest("section");
+      var sectionId = section && section.id ? section.id : "none";
+
+      trackEvent({
+        event: "ui_click",
+        click_text: label || "no_text",
+        click_href: href || "no_href",
+        click_type: link ? "link" : "button",
+        section_id: sectionId
+      });
+
+      if (href.indexOf("wa.me") !== -1) {
+        trackEvent({ event: "contact_whatsapp_click", click_text: label || "whatsapp" });
+      } else if (href.indexOf("mailto:") === 0) {
+        trackEvent({ event: "contact_email_click", click_text: label || "email" });
+      } else if (href.indexOf("#") === 0) {
+        trackEvent({ event: "in_page_navigation_click", target_id: href.slice(1) || "root" });
+      }
+    });
+
+    var seenSections = {};
+    var sections = document.querySelectorAll("section[id]");
+    if ("IntersectionObserver" in window && sections.length) {
+      var sectionObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var id = entry.target.id;
+          if (seenSections[id]) return;
+          seenSections[id] = true;
+          trackEvent({ event: "section_view", section_id: id });
+        });
+      }, { threshold: 0.35 });
+      sections.forEach(function (section) { sectionObserver.observe(section); });
+    }
+
+    var maxScrollBucket = 0;
+    var scrollBuckets = [25, 50, 75, 100];
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var trackHeight = doc.scrollHeight - doc.clientHeight;
+      if (trackHeight <= 0) return;
+      var percent = Math.round((scrollTop / trackHeight) * 100);
+      for (var i = 0; i < scrollBuckets.length; i++) {
+        var bucket = scrollBuckets[i];
+        if (percent >= bucket && bucket > maxScrollBucket) {
+          maxScrollBucket = bucket;
+          trackEvent({ event: "scroll_depth", scroll_percent: bucket });
+        }
+      }
+    }, { passive: true });
+  </script>
+</body>
 </html>
+
